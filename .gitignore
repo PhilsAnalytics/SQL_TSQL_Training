@@ -1,0 +1,5 @@
+# Erzeugte Daten gehoeren nicht ins Repo (werden mit generator/generate_data.py erzeugt)
+data/*
+!data/.gitkeep
+__pycache__/
+*.pyc

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL und T-SQL Training - Pruefer (v__VERSION__)</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --ink: #1c2330; --muted: #5d6778; --line: #d9dee7;
+    --accent: #1f5fbf; --accent-ink: #ffffff; --ok: #1b7a43; --ok-bg: #e6f4ec;
+    --bad: #a62a2a; --bad-bg: #fbeaea; --warn: #8a5a00; --warn-bg: #fff4d9; --code-bg: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161d; --panel: #1b212b; --ink: #e6e9ef; --muted: #98a2b3; --line: #2e3745;
+      --accent: #5b9bff; --accent-ink: #0c1118; --ok: #5fd08e; --ok-bg: #16301f;
+      --bad: #ff8a8a; --bad-bg: #3a1c1c; --warn: #f2c35b; --warn-bg: #3a2f12; --code-bg: #232b38;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 18px; }
+  header .meta { color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; min-height: calc(100vh - 56px); }
+  nav { background: var(--panel); border-right: 1px solid var(--line); padding: 14px 10px 24px; overflow-y: auto; }
+  nav h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 8px 6px; }
+  nav h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 8px 2px; }
+  nav button { display: flex; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: var(--ink); padding: 7px 8px; border-radius: 6px; cursor: pointer; font: inherit; }
+  nav button:hover { background: var(--code-bg); }
+  nav button.active { background: var(--accent); color: var(--accent-ink); }
+  nav .mark { font-family: ui-monospace, Consolas, monospace; width: 34px; flex: none; white-space: pre; }
+  main { padding: 22px 28px 60px; max-width: 980px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .tag { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; margin-right: 6px; }
+  code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 8px 0 0; font: 13.5px/1.5 ui-monospace, Consolas, monospace; }
+  textarea { width: 100%; min-height: 170px; resize: vertical; font: 13px/1.45 ui-monospace, Consolas, monospace; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; white-space: pre; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  button.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 7px; padding: 8px 16px; font: inherit; cursor: pointer; }
+  button.btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  .msg { border-radius: 8px; padding: 12px 14px; margin-top: 12px; }
+  .msg.ok { background: var(--ok-bg); color: var(--ok); }
+  .msg.bad { background: var(--bad-bg); color: var(--bad); }
+  .msg.warn { background: var(--warn-bg); color: var(--warn); }
+  .msg ul { margin: 6px 0 0 18px; padding: 0; }
+  .hint { border-left: 4px solid var(--accent); background: var(--code-bg); padding: 10px 12px; margin-top: 10px; border-radius: 0 8px 8px 0; }
+  .hint b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 3px; }
+  .hint pre { background: var(--panel); }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; color: var(--accent); }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 260px; } main { padding: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SQL und T-SQL Training - Pruefer (v__VERSION__)</h1>
+  <span class="meta" id="progress"></span>
+  <span class="spacer"></span>
+  <button class="btn secondary small" id="reset">Fortschritt zuruecksetzen</button>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+const TASKS = __TASKS_JSON__;
+const STUFEN = __STUFEN_JSON__;
+
+// CORE-BEGIN
+function sha256hex(str) {
+  const K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  const bytes = new TextEncoder().encode(str);
+  const l = bytes.length, total = ((l + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(total); buf.set(bytes); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(total - 8, Math.floor(l / 0x20000000)); dv.setUint32(total - 4, (l << 3) >>> 0);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const w = new Uint32Array(64);
+  const rr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3);
+      const s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25), ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22), mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) >>> 0;
+      h=g; g=f; f=e; e=(d + t1) >>> 0; d=c; c=b; b=a; a=(t1 + t2) >>> 0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0; h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  return [h0,h1,h2,h3,h4,h5,h6,h7].map(x => x.toString(16).padStart(8, '0')).join('');
+}
+const h16 = s => sha256hex(s).slice(0, 16);
+
+function roundNum(s, dec) {
+  let neg = false;
+  if (s[0] === '-') { neg = true; s = s.slice(1); }
+  let [ip, fp = ''] = s.split('.');
+  if (fp.length > dec) {
+    const up = fp.charCodeAt(dec) - 48 >= 5;
+    fp = fp.slice(0, dec);
+    let n = BigInt(ip + fp);
+    if (up) n += 1n;
+    const str = n.toString().padStart(dec + 1, '0');
+    ip = str.slice(0, str.length - dec); fp = str.slice(str.length - dec);
+  }
+  fp = fp.replace(/0+$/, '');
+  ip = ip.replace(/^0+(?=\d)/, '');
+  const out = fp ? ip + '.' + fp : ip;
+  return (neg && out !== '0') ? '-' + out : out;
+}
+
+function normCell(raw, dec) {
+  let s = String(raw).trim();
+  if (s.length >= 2 && s[0] === '"' && s[s.length - 1] === '"') s = s.slice(1, -1).replace(/""/g, '"').trim();
+  if (s === '' || s.toUpperCase() === 'NULL') return 'NULL';
+  const low = s.toLowerCase();
+  if (low === 'true') return '1';
+  if (low === 'false') return '0';
+  if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.');
+  if (/^-?\d+(\.\d+)?$/.test(s)) return roundNum(s, dec);
+  const m = s.match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(\.\d+)?$/);
+  if (m) return m[1] + ' ' + m[2];
+  return s;
+}
+
+function parsePaste(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+  return lines.map(l => l.split('\t'));
+}
+
+// Rueckgabe: {ok:boolean, kind:string, msgs:[string]}
+function checkResult(task, text) {
+  if (task.kind === 'zahl') {
+    const m = String(text).match(/\d{1,3}(?:[.,]\d{3})+|\d+/);
+    if (!m) return {ok: false, kind: 'leer', msgs: ['Trage die gemessene Zahl ein (nur die Zahl, zum Beispiel aus den logischen Lesevorgängen).']};
+    const v = parseInt(m[0].replace(/[.,]/g, ''), 10);
+    if (v > task.zahl_max) return {ok: false, kind: 'werte', msgs: ['Dein Wert ' + v + ' ist noch zu hoch, das Ziel liegt bei höchstens ' + task.zahl_max + '.']};
+    if (v < task.zahl_min) return {ok: false, kind: 'werte', msgs: ['Dein Wert ' + v + ' ist kleiner als bei dieser Aufgabe möglich. Hast du die richtige Abfrage und die richtige Zahl (logische Lesevorgänge) gemessen?']};
+    return {ok: true, kind: 'ok', msgs: ['Richtig. Der gemessene Wert liegt im erwarteten Bereich.']};
+  }
+  const grid = parsePaste(text);
+  if (grid.length === 0) return {ok: false, kind: 'leer', msgs: ['Noch nichts eingefuegt. Kopiere das Ergebnis aus SSMS (Rechtsklick ins Ergebnisraster, "Mit Headern kopieren") und fuege es hier ein.']};
+  const header = grid[0].map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
+  const exp = task.spalten.map(s => s.toLowerCase());
+  const missing = exp.filter(c => !header.includes(c));
+  const extra = header.filter(c => !exp.includes(c));
+  if (missing.length || extra.length || header.length !== exp.length) {
+    const msgs = [];
+    if (missing.length) msgs.push('Es fehlen Spalten oder sie heissen anders: ' + missing.join(', ') + '.');
+    if (extra.length) msgs.push('Unerwartete Spalten: ' + extra.join(', ') + '. Erwartet werden genau: ' + task.spalten.join(', ') + '.');
+    if (!missing.length && !extra.length) msgs.push('Die Spaltenzahl stimmt nicht. Erwartet werden genau: ' + task.spalten.join(', ') + '.');
+    msgs.push('Wichtig: Beim Kopieren "Mit Headern kopieren" nutzen (in SSMS Strg+Umschalt+C), sonst fehlt die Kopfzeile.');
+    return {ok: false, kind: 'header', msgs};
+  }
+  const idx = exp.map(c => header.indexOf(c));
+  const body = grid.slice(1);
+  const rows = body.map(r => idx.map(i => normCell(r[i] === undefined ? '' : r[i], task.dec)));
+  const n = rows.length, N = task.rowhashes.length;
+  if (n !== N) {
+    const dir = n > N ? 'zu viele' : 'zu wenige';
+    return {ok: false, kind: 'anzahl', msgs: ['Die Anzahl der Ergebniszeilen stimmt nicht: Dein Ergebnis hat ' + dir + ' Zeilen.', 'Pruefe deine Bedingungen (where, having, Art des Joins) und ob du doppelte Zeilen erzeugst.']};
+  }
+  const key = r => r.join('\u001f');
+  const rh = rows.map(r => h16(task.id + '|' + key(r)));
+  if (task.ordered) {
+    if (rh.every((h, i) => h === task.rowhashes[i])) return {ok: true, kind: 'ok', msgs: ['Richtig. Dein Ergebnis stimmt mit dem erwarteten ueberein.']};
+  } else {
+    const a = rh.slice().sort(), b = task.rowhashes.slice().sort();
+    if (a.every((h, i) => h === b[i])) return {ok: true, kind: 'ok', msgs: ['Richtig. Dein Ergebnis stimmt mit dem erwarteten ueberein.']};
+  }
+  // gleiche Zeilenzahl, aber nicht identisch
+  const pool = new Map();
+  task.rowhashes.forEach(h => pool.set(h, (pool.get(h) || 0) + 1));
+  let good = 0;
+  rh.forEach(h => { const c = pool.get(h) || 0; if (c > 0) { good++; pool.set(h, c - 1); } });
+  if (good === N) {
+    return {ok: false, kind: 'reihenfolge', msgs: ['Alle Zeilen stimmen, aber die Reihenfolge entspricht nicht der Aufgabe. Pruefe dein order by (Richtung asc/desc und Reihenfolge der Kriterien).']};
+  }
+  const badCols = task.spalten.filter((c, j) => {
+    const vals = rows.map(r => r[j]).sort().join('\u001f');
+    return h16(task.id + '|c|' + c + '|' + vals) !== task.colhashes[c];
+  });
+  const msgs = ['Die Zeilenanzahl stimmt, aber nur ' + good + ' von ' + N + ' Zeilen stimmen vollstaendig.'];
+  if (badCols.length) msgs.push('Abweichende Werte in: ' + badCols.join(', ') + '.');
+  else msgs.push('Die Werte der einzelnen Spalten passen, aber ihre Zuordnung zu den Zeilen nicht. Pruefe die Verbindung zwischen den Tabellen (on-Bedingung) oder die Gruppierung.');
+  return {ok: false, kind: 'werte', msgs};
+}
+// CORE-END
+
+// ---------------------------------------------------------------- UI
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const LS = 'sql_tsql_pruefer_v1';
+let state = {solved: {}, hints: {}, shown: {}};
+try { const x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x) state = Object.assign(state, x); } catch (e) {}
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} };
+let current = TASKS[0].id;
+
+function decodeSol(b64) {
+  const bin = atob(b64); const u = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(u));
+}
+
+function renderNav() {
+  let html = '', last = null, lastThema = null;
+  TASKS.forEach(t => {
+    if (t.stufe !== last) { html += '<h2>' + esc(STUFEN[t.stufe]) + '</h2>'; last = t.stufe; lastThema = null; }
+    if (t.thema && t.thema !== lastThema) { html += '<h3>' + esc(t.thema) + '</h3>'; lastThema = t.thema; }
+    const done = state.solved[t.id];
+    html += '<button data-id="' + t.id + '" class="' + (t.id === current ? 'active' : '') + '"><span class="mark">' + (done ? '[x]' : '[ ]') + '</span><span>' + esc(t.id) + ' ' + esc(t.titel) + '</span></button>';
+  });
+  $('#nav').innerHTML = html;
+  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => { current = b.dataset.id; render(); window.scrollTo(0, 0); });
+  const n = Object.keys(state.solved).filter(k => state.solved[k]).length;
+  $('#progress').textContent = n + ' von ' + TASKS.length + ' Aufgaben geloest';
+}
+
+function renderMain() {
+  const t = TASKS.find(x => x.id === current);
+  const hs = state.hints[t.id] || 0;
+  const solved = !!state.solved[t.id];
+  const showSol = solved || state.shown[t.id];
+  let h = '<div class="card"><span class="tag">' + esc(t.id) + '</span><span class="tag">' + esc(STUFEN[t.stufe]) + '</span>' + (t.thema ? '<span class="tag">' + esc(t.thema) + '</span>' : '');
+  h += '<h2>' + esc(t.titel) + '</h2><p>' + fmt(t.text) + '</p>';
+  h += '<p class="small muted">Tabellen: ' + t.tabellen.map(x => '<code>' + esc(x) + '</code>').join(' ') + '<br>';
+  if (t.kind === 'zahl') {
+    h += 'Antwort: eine gemessene Zahl, keine Ergebnistabelle.</p></div>';
+  } else {
+    h += 'Ergebnisspalten (genau so benennen): ' + t.spalten.map(x => '<code>' + esc(x) + '</code>').join(' ') + '<br>';
+    h += (t.ordered ? 'Die Reihenfolge der Zeilen wird mitgeprueft.' : 'Die Reihenfolge der Zeilen ist egal.') + ' Die Reihenfolge der Spalten ist immer egal.</p></div>';
+  }
+  if (t.kind === 'zahl') {
+    h += '<div class="card"><b>Deine gemessene Zahl</b><p class="small muted">Führe die Messung in SSMS aus (set statistics io on) und trage den Wert ein, den die Aufgabe nennt. Dieses Tool kann das nicht selbst messen und vertraut deiner Angabe. Es prüft nur, ob der Wert im plausiblen Bereich liegt.</p>';
+    h += '<textarea id="paste" spellcheck="false" style="min-height:60px" placeholder="Zahl hier eintragen"></textarea>';
+  } else {
+    h += '<div class="card"><b>Dein Ergebnis aus SSMS</b><p class="small muted">Führe deine Abfrage in SSMS aus, klicke mit der rechten Maustaste ins Ergebnisraster und wähle "Mit Headern kopieren" (Strg+Umschalt+C). Füge es hier ein. Dieses Tool führt keine Abfragen aus, es vergleicht nur das Ergebnis. Jeder Lösungsweg, der dieses Ergebnis liefert, ist richtig.</p>';
+    h += '<textarea id="paste" spellcheck="false" placeholder="Ergebnis hier einfügen"></textarea>';
+  }
+  h += '<div class="row"><button class="btn" id="check">Pruefen</button><button class="btn secondary" id="clear">Leeren</button></div><div id="result"></div></div>';
+  h += '<div class="card"><b>Hinweise</b> <span class="muted small">(Stufe fuer Stufe, ohne das Ergebnis zu verraten)</span><div class="row">';
+  for (let i = 1; i <= 3; i++) h += '<button class="btn secondary" data-h="' + i + '"' + (hs >= i || hs < i - 1 ? ' disabled' : '') + '>Hinweis ' + i + '</button>';
+  h += '</div>';
+  for (let i = 0; i < hs; i++) {
+    const txt = t.hints[i];
+    h += '<div class="hint"><b>Hinweis ' + (i + 1) + '</b>' + (i === 2 ? '<pre>' + esc(txt) + '</pre>' : fmt(txt)) + '</div>';
+  }
+  h += '</div>';
+  h += '<div class="card"><b>Musterloesungen</b>';
+  if (showSol) {
+    h += '<p class="small muted">Mehrere Wege fuehren zum Ziel. Vergleiche mit deinem.</p>';
+    decodeSol(t.sol).forEach(s => { h += '<div style="margin-top:10px"><span class="tag">' + esc(s.label) + '</span><pre>' + esc(s.code) + '</pre></div>'; });
+  } else {
+    h += '<p class="small muted">Erst selbst versuchen. Nach einer richtigen Loesung werden die Musterloesungen automatisch angezeigt.</p><div class="row"><button class="btn secondary" id="showsol">Trotzdem anzeigen</button></div>';
+  }
+  h += '</div>';
+  $('#main').innerHTML = h;
+  $('#check').onclick = () => {
+    const r = checkResult(t, $('#paste').value);
+    const cls = r.ok ? 'ok' : (r.kind === 'leer' || r.kind === 'header' ? 'warn' : 'bad');
+    $('#result').innerHTML = '<div class="msg ' + cls + '"><ul style="list-style:none;margin:0;padding:0">' + r.msgs.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul></div>';
+    if (r.ok) { state.solved[t.id] = true; save(); renderNav(); keepRender(); }
+  };
+  $('#clear').onclick = () => { $('#paste').value = ''; $('#result').innerHTML = ''; };
+  $('#main').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { state.hints[t.id] = +b.dataset.h; save(); keepRender(); });
+  const ss = $('#showsol');
+  if (ss) ss.onclick = () => { if (confirm('Musterloesung jetzt ansehen? Du nimmst dir damit die Chance, es selbst zu schaffen.')) { state.shown[t.id] = true; save(); keepRender(); } };
+}
+function keepRender() {
+  const p = $('#paste'), r = $('#result');
+  const val = p ? p.value : '', box = r ? r.innerHTML : '';
+  renderMain();
+  $('#paste').value = val; $('#result').innerHTML = box;
+}
+function render() { renderNav(); renderMain(); }
+$('#reset').onclick = () => { if (confirm('Gesamten Fortschritt loeschen?')) { state = {solved: {}, hints: {}, shown: {}}; save(); render(); } };
+render();
+</script>
+</body>
+</html>
