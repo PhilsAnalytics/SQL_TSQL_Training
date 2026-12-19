@@ -74,7 +74,11 @@ python pruefe_daten.py --profil klein
 
 Falls `python` nicht gefunden wird, `py` statt `python` versuchen. Das Erzeugen dauert weniger als eine Minute. Am Ende steht `Fehler: 0`.
 
-Variante B (ohne Python): Die fertigen CSV-Dateien aus dem separaten Archiv `SQL_TSQL_Training_daten_klein_v0.1.zip` direkt im Repo-Ordner entpacken, sodass `C:\sqltraining\SQL_TSQL_Training\data\klein\` die Dateien enthält.
+Variante B (ohne Python): Die fertigen CSV-Dateien liegen als Datenpaket im Release dieses Repos.
+
+1. Datei herunterladen: <https://github.com/PhilsAnalytics/SQL_TSQL_Training/releases/download/v0.4/SQL_TSQL_Training_daten_klein_v0.1.zip> (13 MB). Nur dieser Link ist die offizielle Quelle, lade das Paket nicht von anderen Seiten.
+2. Rechtsklick auf die Zip-Datei, **Alle extrahieren**. Als Ziel `C:\sqltraining\SQL_TSQL_Training` eintragen (nicht den vorgeschlagenen Ordner nehmen).
+3. Danach muss `C:\sqltraining\SQL_TSQL_Training\data\klein\` die Dateien enthalten, zum Beispiel `logistik_sendungen.csv`. Entpackt sind es 24 CSV-Dateien mit zusammen rund 71 MB, plan also genug freien Platz ein.
 
 Egal welche Variante: Die Daten sind bei jedem Lauf **identisch** (fester Seed). Nur so stimmen später die Prüfsummen und die Lösungen der Aufgaben.
 
